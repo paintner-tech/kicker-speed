@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+env/
+
+# Build (PyInstaller)
+build/
+dist/
+*.spec
+
+# Videos (nicht ins Repo!)
+*.mp4
+*.MP4
+*.mov
+*.MOV
+*.avi
+*.mkv
+*.m4v
+*.3gp
+
+# Lokales
+.claude/settings.local.json
+.idea/
+.vscode/

@@ -1,0 +1,60 @@
+name: Release
+
+# Ein Tag wie v0.1.0 pushen:  git tag v0.1.0 && git push origin v0.1.0
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      matrix:
+        include:
+          - os: windows-latest
+            asset: kicker-speed-windows.zip
+          - os: ubuntu-22.04   # älteres glibc -> läuft auf mehr Linux-Systemen
+            asset: kicker-speed-linux.tar.gz
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Systembibliotheken (Linux)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - run: pip install -r requirements.txt pyinstaller
+      - run: pytest
+      - run: pyinstaller --onefile --name kicker-speed app.py
+
+      - name: Paket (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/kicker-speed.exe, README.md, LICENSE -DestinationPath ${{ matrix.asset }}
+      - name: Paket (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          cp README.md LICENSE dist/
+          tar -czf ${{ matrix.asset }} -C dist kicker-speed README.md LICENSE
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: ${{ matrix.asset }}
+
+  release:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            kicker-speed-windows.zip
+            kicker-speed-linux.tar.gz
+          generate_release_notes: true
