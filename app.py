@@ -9,6 +9,7 @@ Bedienung steht im Fenster (Taste h blendet die Hilfe ein/aus).
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 try:
@@ -259,6 +260,21 @@ class App:
         print("\n".join(["", "Ergebnis:"] + self.result_lines()))
 
 
+NO_DISPLAY_MSG = """\
+Kein Bildschirm gefunden: Das Programm braucht eine grafische Oberfläche für das Videofenster.
+Dieser Rechner hat keine Anzeige (DISPLAY/WAYLAND_DISPLAY ist nicht gesetzt), z. B. ein Server per SSH.
+  - Am einfachsten: das Programm direkt auf dem PC mit Bildschirm starten (siehe README).
+  - Oder per SSH mit X-Weiterleitung verbinden: 'ssh -X benutzer@server'
+    (auf dem Server werden dafür xauth, libsm6 und libice6 gebraucht)."""
+
+
+def display_available() -> bool:
+    """Unter Linux nur mit X11/Wayland ein Fenster möglich; Windows/macOS haben immer eins."""
+    if not sys.platform.startswith("linux"):
+        return True
+    return bool(os.environ.get("DISPLAY") or os.environ.get("WAYLAND_DISPLAY"))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Schussgeschwindigkeit beim Tischkicker aus einem Video.")
     ap.add_argument("video", nargs="?", help="Pfad zum Video")
@@ -267,6 +283,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="Balldurchmesser in mm (Standard 35)")
     ap.add_argument("--version", action="version", version=f"kicker-speed {__version__}")
     args = ap.parse_args(argv)
+
+    if not display_available():
+        print(NO_DISPLAY_MSG, file=sys.stderr)
+        return 2
 
     path = args.video or choose_video()
     if not path:

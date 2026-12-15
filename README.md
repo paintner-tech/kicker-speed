@@ -17,19 +17,64 @@ Unter [Releases](https://github.com/paintner-tech/kicker-speed/releases) gibt es
 Neben dem Videofenster öffnet sich ein Konsolenfenster: Dort fragt das Programm
 Zahlen ab (fps, Abstände) und zeigt am Ende das Ergebnis.
 
+## Voraussetzungen
+
+- Ein **Rechner mit Bildschirm** (Windows, Linux mit Desktop oder macOS). Das
+  Programm öffnet ein Fenster, in dem du klickst. Auf einem Server ohne
+  grafische Oberfläche (z. B. per SSH angemeldet) läuft es nicht direkt – siehe
+  [Fehlerbehebung](#fehlerbehebung).
+- Für den Start aus dem Quellcode: **Python 3.10 oder neuer**.
+
 ## Installation aus dem Quellcode
 
-Voraussetzung: Python 3.10 oder neuer.
+**Linux / macOS:**
 
 ```bash
 git clone https://github.com/paintner-tech/kicker-speed.git
 cd kicker-speed
 python3 -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate
 pip install -r requirements.txt
 python app.py mein_schuss.mp4 --fps 240
-pytest                           # Tests
 ```
+
+**Windows** (Eingabeaufforderung oder PowerShell; Python von
+[python.org](https://www.python.org/downloads/), bei der Installation
+„Add python.exe to PATH" anhaken):
+
+```bat
+git clone https://github.com/paintner-tech/kicker-speed.git
+cd kicker-speed
+py -m venv .venv
+.venv\Scripts\activate
+pip install -r requirements.txt
+python app.py mein_schuss.mp4 --fps 240
+```
+
+Ohne git: auf GitHub „Code → Download ZIP" und entpacken.
+
+## Testen
+
+**Automatische Tests** (Rechnung, Maßstab, Metadaten – ohne Fenster, laufen auch auf einem Server):
+
+```bash
+pytest
+```
+
+**Ganzes Programm mit einem Testvideo**, dessen Geschwindigkeit bekannt ist:
+
+```bash
+python tools/make_test_video.py          # erzeugt test_30kmh.mp4 (30 km/h, 240 fps)
+python app.py test_30kmh.mp4 --fps 240
+```
+
+1. Taste `2`, die beiden Enden des weißen Strichs unten anklicken, im Terminal `100` (cm) eingeben.
+   Alternativ Taste `3` und linken/rechten Ballrand anklicken.
+2. Taste `1`, in ca. 10 Frames die Ballmitte anklicken.
+3. Oben im Fenster sollte **ca. 30 km/h** stehen (±1 km/h durch Klickungenauigkeit).
+
+Gegenprobe: mit `--fps 30` kommt ein Achtel heraus (ca. 3,75 km/h) – so sieht man,
+wie wichtig die richtige fps ist. Andere Geschwindigkeit: `--kmh 45`.
 
 ## Bedienung
 
@@ -103,6 +148,31 @@ Bei 240 fps fliegt ein Ball mit 30 km/h ca. 3,5 cm pro Frame – also etwa einen
 Balldurchmesser. Mehr Punkte über eine längere Strecke machen das Ergebnis
 genauer. Bewegungsunschärfe: auf die Mitte des verwischten Balls klicken.
 
+## Fehlerbehebung
+
+**„Kein Bildschirm gefunden" oder `Could not load the Qt platform plugin "xcb"` … `Aborted (core dumped)`**
+
+Der Rechner hat keine grafische Oberfläche – typisch, wenn du per SSH auf einem
+Server arbeitest. Lösungen:
+
+- **Am einfachsten:** das Programm auf dem PC starten, an dem du sitzt (Windows-Download
+  oder Installation aus dem Quellcode, siehe oben). Das Video vorher auf den PC
+  kopieren, z. B. `scp benutzer@server:/pfad/video.mp4 .`
+- **Fenster per SSH auf den eigenen PC holen** (X-Weiterleitung; der PC braucht
+  Linux mit Desktop, unter Windows zusätzlich einen X-Server wie VcXsrv oder MobaXterm):
+  ```bash
+  sudo apt install xauth libsm6 libice6      # einmalig auf dem Server
+  ssh -X benutzer@server                     # direkt als dieser Benutzer, nicht per su/sudo wechseln
+  ```
+  Das Klicken von Frame zu Frame kann dabei träge sein.
+
+**Steht `xcb` gefunden, aber trotzdem Fehler – und es gibt einen Bildschirm:** Es
+fehlen Systembibliotheken für Qt. Unter Debian/Ubuntu:
+`sudo apt install libsm6 libice6 libxcb-xinerama0 libxkbcommon-x11-0`.
+
+**Geschwindigkeit ist etwa 8-mal zu klein:** Es wurde die Datei-fps (30) statt
+der Aufnahme-fps (240) verwendet – siehe [fps richtig wählen](#fps-richtig-wählen--das-wichtigste).
+
 ## Aufbau
 
 | Datei | Inhalt |
@@ -113,6 +183,7 @@ genauer. Bewegungsunschärfe: auf die Mitte des verwischten Balls klicken.
 | `kickerspeed/tracking.py` | Ballpositionen; manuell, Schnittstelle für automatisches Tracking |
 | `kickerspeed/speed.py` | Geschwindigkeit per Regression, Maximum (nur numpy) |
 | `app.py` | Desktop-Oberfläche (OpenCV-Fenster) |
+| `tools/make_test_video.py` | Testvideo mit bekannter Geschwindigkeit erzeugen |
 
 Die Rechenlogik hängt nicht von der Oberfläche ab und soll später auch im
 Browser (PyScript/Pyodide) laufen.
