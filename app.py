@@ -82,19 +82,27 @@ def ask_float(prompt: str, default: float | None = None) -> float | None:
 
 def choose_video() -> str | None:
     """Dateiauswahl, falls kein Pfad übergeben wurde (z. B. Doppelklick auf die .exe)."""
+    print("Bitte Video auswählen (Dateiauswahl-Fenster) ...\n"
+          "Tipp: Video direkt auf kicker-speed.exe ziehen, dann entfällt dieser Schritt.",
+          flush=True)
     try:
         import tkinter as tk
         from tkinter import filedialog
 
         root = tk.Tk()
         root.withdraw()
+        # Unter Windows geht der Dialog sonst oft hinter dem Konsolenfenster auf.
+        root.attributes("-topmost", True)
+        root.update()
         path = filedialog.askopenfilename(
+            parent=root,
             title="Kicker-Video wählen",
             filetypes=[("Videos", "*.mp4 *.mov *.avi *.mkv *.m4v"), ("Alle Dateien", "*.*")],
         )
         root.destroy()
         return path or None
-    except Exception:
+    except Exception as e:
+        print(f"Dateiauswahl nicht möglich ({e}).")
         try:
             return input("Pfad zum Video: ").strip().strip('"') or None
         except EOFError:
