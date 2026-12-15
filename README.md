@@ -14,8 +14,9 @@ Unter [Releases](https://github.com/paintner-tech/kicker-speed/releases) gibt es
 - **Linux:** `kicker-speed-linux.tar.gz` entpacken und `./kicker-speed video.mp4`
   starten.
 
-Neben dem Videofenster öffnet sich ein Konsolenfenster: Dort fragt das Programm
-Zahlen ab (fps, Abstände) und zeigt am Ende das Ergebnis.
+Neben dem Videofenster öffnet sich ein Konsolenfenster mit Hinweisen; dort steht
+am Ende auch das Ergebnis. Am bequemsten startest du das Programm über PowerShell –
+siehe [Starten unter Windows](#starten-unter-windows-mit-powershell-empfohlen).
 
 ## Voraussetzungen
 
@@ -68,7 +69,7 @@ python tools/make_test_video.py          # erzeugt test_30kmh.mp4 (30 km/h, 240 
 python app.py test_30kmh.mp4 --fps 240
 ```
 
-1. Taste `2`, die beiden Enden des weißen Strichs unten anklicken, im Terminal `100` (cm) eingeben.
+1. Taste `2`, die beiden Enden des weißen Strichs unten anklicken, `100` tippen, `Enter`.
    Alternativ Taste `3` und linken/rechten Ballrand anklicken.
 2. Taste `1`, in ca. 10 Frames die Ballmitte anklicken.
 3. Oben im Fenster sollte **ca. 30 km/h** stehen (±1 km/h durch Klickungenauigkeit).
@@ -76,36 +77,83 @@ python app.py test_30kmh.mp4 --fps 240
 Gegenprobe: mit `--fps 30` kommt ein Achtel heraus (ca. 3,75 km/h) – so sieht man,
 wie wichtig die richtige fps ist. Andere Geschwindigkeit: `--kmh 45`.
 
+## Starten unter Windows mit PowerShell (empfohlen)
+
+Per Doppelklick geht es auch, aber über PowerShell siehst du alle Meldungen,
+kannst die fps gleich mitgeben und das Fenster schließt sich nicht unbemerkt.
+
+1. Im Explorer den Ordner öffnen, in dem `kicker-speed.exe` liegt, mit der rechten
+   Maustaste in eine freie Stelle klicken → **„Im Terminal öffnen"**.
+2. Im Explorer mit der rechten Maustaste auf das Video → **„Als Pfad kopieren"**.
+3. In PowerShell eintippen und den Pfad mit Rechtsklick (oder `Strg+V`) einfügen:
+
+```powershell
+.\kicker-speed.exe "C:\Users\DEINNAME\Videos\schuss.mp4" --fps 240
+```
+
+Wichtig: `.\` vor dem Programmnamen und den Pfad in Anführungszeichen (wegen
+Leerzeichen im Pfad). Mit der Taste `↑` holst du den letzten Befehl zurück und
+musst für das nächste Video nur den Pfad ändern.
+
+**Aus dem Quellcode** (Installation siehe oben) startest du in PowerShell so:
+
+```powershell
+cd C:\kicker-speed
+.venv\Scripts\activate
+python app.py "C:\Users\DEINNAME\Videos\schuss.mp4" --fps 240
+```
+
+Meldet `activate` „Die Ausführung von Skripts ist auf diesem System deaktiviert",
+einmalig `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` eingeben.
+
+Weitere Optionen: `--ball-mm 34` (anderer Balldurchmesser), `--help` zeigt alle.
+
 ## Bedienung
 
-1. **fps angeben** – beim Start (`--fps 240` oder Abfrage im Terminal), später mit Taste `f`.
-   Vorschlag: der Wert aus den Video-Metadaten, falls vorhanden, sonst **240**.
-2. **Maßstab festlegen** – eine der drei Möglichkeiten:
-   - `2`: zwei Punkte mit bekanntem Abstand anklicken, Abstand in cm im Terminal eingeben.
+Alles geschieht im Videofenster – auch Zahlen (Abstände, fps) tippst du direkt
+dort ein und bestätigst mit `Enter`. Die gelbe Zeile oben sagt immer, was als
+Nächstes zu tun ist. Das Fenster lässt sich größer ziehen oder maximieren.
+
+0. **fps prüfen** – oben im Fenster steht die verwendete Aufnahme-fps (Standard 240,
+   siehe [fps richtig wählen](#fps-richtig-wählen--das-wichtigste)); ändern mit `f`.
+1. **Zum Schuss spulen** – mit dem Regler oben, den Pfeiltasten, dem Mausrad oder
+   `Leertaste` (abspielen/anhalten).
+2. **Maßstab festlegen** (einmal pro Video) – eine der drei Möglichkeiten:
    - `3`: linken und rechten Rand des Balls anklicken (Ball = 35 mm, änderbar mit `--ball-mm`).
+     Am schnellsten, aber ungenauer, weil der Ball im Bild klein ist.
+   - `2`: zwei Punkte mit bekanntem Abstand anklicken, Abstand in cm eintippen, `Enter`.
    - `4`: vier Ecken eines bekannten Rechtecks auf dem Spielfeld anklicken
-     (oben links, oben rechts, unten rechts, unten links), Breite und Höhe in cm
-     eingeben. Gleicht eine schräge Kameraperspektive aus.
-3. **Ball anklicken** – im Modus `1` (Standard) auf die Ballmitte klicken; das
-   Programm springt danach automatisch einen Frame weiter. Am besten 5–15 Frames
-   vom Abschuss bis kurz vor dem Tor.
-4. **Ergebnis ablesen** – oben im Fenster:
+     (oben links, oben rechts, unten rechts, unten links), dann Breite und Höhe in cm
+     eintippen. Gleicht eine **schräge Kamera** aus.
+
+   Der Maßstab wird grün eingezeichnet. Verklickt? `z` nimmt den letzten Klick
+   zurück, `Esc` bricht ab.
+3. **Ball anklicken** – auf die Ballmitte klicken; das Programm springt danach
+   automatisch einen Frame weiter. Am besten 5–15 Frames vom Abschuss bis kurz vor
+   dem Tor. Die **Lupe** unten rechts zeigt die Umgebung des Mauszeigers vergrößert –
+   das rote Kreuz dort ist genau die Klickstelle.
+4. **Ergebnis ablesen** – oben im Fenster (grün); beim Beenden mit `q` steht es
+   auch in der Konsole:
    - *Mittel*: Ausgleichsgerade durch alle Punkte (robust gegen Klickungenauigkeit).
    - *Max (3 Punkte)*: schnellster Abschnitt aus je 3 aufeinanderfolgenden Punkten.
    - *Streuung*: wie weit die Klicks im Mittel von der Geraden abweichen – große
      Werte heißen: ungenau geklickt oder der Ball wurde abgelenkt.
 
-| Taste | Funktion |
+| Taste / Maus | Funktion |
 |---|---|
-| `a` / `d` | Frame zurück / vor |
-| `A` / `D` | 10 Frames zurück / vor |
-| Linksklick | Punkt setzen |
+| `←` / `→`, Mausrad, `a` / `d` | 1 Frame zurück / vor |
+| `↓` / `↑`, `A` / `D` | 10 Frames zurück / vor |
+| Regler oben | schnell spulen |
+| `Leertaste` | abspielen / anhalten |
+| Linksklick | Punkt setzen (Ball: danach 1 Frame weiter) |
 | Rechtsklick / `x` | Ballpunkt im aktuellen Frame löschen |
-| `1` `2` `3` `4` | Modus: Ball / Maßstab 2 Punkte / Maßstab Ball / Perspektive |
-| `f` | echte fps eingeben |
+| `z` / `Rücktaste` | letzten Klick rückgängig |
+| `1` `2` `3` `4` | Ball anklicken / Maßstab 2 Punkte / Maßstab Ball / Rechteck (Perspektive) |
+| `f` | echte Aufnahme-fps ändern |
 | `c` | alle Ballpunkte löschen |
+| `Esc` | Eingabe bzw. Maßstab-Klicks abbrechen |
 | `h` | Hilfe ein/aus |
-| `q` / `Esc` | Beenden |
+| `q` | Beenden (oder Fenster schließen) |
 
 ## fps richtig wählen – das Wichtigste!
 
@@ -125,8 +173,9 @@ Geschwindigkeit.
 
 Das Programm liest beim Start die Metadaten des Videos. Viele Android-Handys
 speichern dort die echte Aufnahme-fps (`com.android.capture.fps`). Wird sie
-gefunden, wird sie vorgeschlagen und im Terminal angezeigt. Wird keine gefunden,
-schlägt das Programm 240 vor. Spielt die Datei selbst schon mit ca. 240 fps ab, passt das auch.
+gefunden, wird sie verwendet, sonst **240**. `--fps` beim Start hat Vorrang. Der
+verwendete Wert steht oben im Fenster und lässt sich dort jederzeit mit `f` ändern –
+das Ergebnis wird sofort neu berechnet.
 
 Tipp zum Prüfen: Etwas mit bekannter Geschwindigkeit filmen, oder eine Stoppuhr
 mitfilmen und zählen, wie viele Frames eine Sekunde dauert.
