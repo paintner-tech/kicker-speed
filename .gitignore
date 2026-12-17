@@ -20,6 +20,8 @@ dist/
 *.mkv
 *.m4v
 *.3gp
+# Ausnahme: Beispielvideo(s) im Repo
+!examples/test.mp4
 
 # Lokales
 .claude/settings.local.json

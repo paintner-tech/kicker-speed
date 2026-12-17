@@ -5,6 +5,37 @@ Video, das mit dem Handy in Zeitlupe aufgenommen wurde. Du klickst den Ball in
 einigen Frames an, legst einmal den Maßstab fest – das Programm rechnet daraus
 m/s und km/h.
 
+<p align="center">
+  <img src="docs/screenshot.png" alt="kicker-speed: Ballpunkte über mehrere Frames angeklickt, oben das Ergebnis in km/h" width="435">
+</p>
+
+## Schnellstart mit dem Beispielvideo
+
+Im Ordner `examples/` liegt ein echter Schuss, mit Samsung-Zeitlupe (240 fps)
+gefilmt – ein 8-Sekunden-Ausschnitt, der Ball fliegt ungefähr ab **Frame 100**.
+Damit kannst du das Programm sofort ausprobieren (Installation siehe unten):
+
+```bash
+python app.py examples/test.mp4 --fps 240
+```
+
+Windows (fertige .exe, im entpackten Ordner per PowerShell):
+
+```powershell
+.\kicker-speed.exe "C:\Pfad\zu\kicker-speed\examples\test.mp4" --fps 240
+```
+
+Linux-Server ohne Bildschirm, mit virtuellem Display (z. B. Xvfb auf `:99`, Ansicht per VNC):
+
+```bash
+DISPLAY=:99 .venv/bin/python app.py examples/test.mp4 --fps 240
+```
+
+Dann: zum Schuss spulen (Regler unten ziehen, Pfeiltasten), `3` drücken und
+linken/rechten Ballrand anklicken – oder bei der schrägen Kamera besser `4` und
+ein Rechteck auf dem Spielfeld – und anschließend die Ballmitte in mehreren
+Frames anklicken. Details unter [Bedienung](#bedienung).
+
 ## Download (ohne Python)
 
 Unter [Releases](https://github.com/paintner-tech/kicker-speed/releases) gibt es fertige Programme:
@@ -233,6 +264,8 @@ der Aufnahme-fps (240) verwendet – siehe [fps richtig wählen](#fps-richtig-w�
 | `kickerspeed/speed.py` | Geschwindigkeit per Regression, Maximum (nur numpy) |
 | `app.py` | Desktop-Oberfläche (OpenCV-Fenster) |
 | `tools/make_test_video.py` | Testvideo mit bekannter Geschwindigkeit erzeugen |
+| `examples/test.mp4` | echtes Beispielvideo (Samsung-Zeitlupe, 240 fps, Ausschnitt) |
+| `docs/screenshot.png` | Bildschirmfoto für dieses README |
 
 Die Rechenlogik hängt nicht von der Oberfläche ab und soll später auch im
 Browser (PyScript/Pyodide) laufen.
