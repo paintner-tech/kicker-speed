@@ -9,6 +9,28 @@ m/s und km/h.
   <img src="docs/screenshot.png" alt="kicker-speed: Ballpunkte über mehrere Frames angeklickt, oben das Ergebnis in km/h" width="435">
 </p>
 
+## Download
+
+**Fertige Programme, kein Python nötig** – immer die neueste Version:
+
+| System | Download |
+|---|---|
+| **Windows** | [kicker-speed-windows.zip](https://github.com/paintner-tech/kicker-speed/releases/latest/download/kicker-speed-windows.zip) |
+| **Linux** | [kicker-speed-linux.tar.gz](https://github.com/paintner-tech/kicker-speed/releases/latest/download/kicker-speed-linux.tar.gz) |
+
+Ältere Versionen und Änderungen: [alle Releases](https://github.com/paintner-tech/kicker-speed/releases).
+
+- **Windows:** ZIP entpacken, dann das Video einfach auf `kicker-speed.exe` ziehen
+  (oder die .exe starten und das Video auswählen). Am bequemsten über PowerShell –
+  siehe [Starten unter Windows](#starten-unter-windows-mit-powershell-empfohlen).
+  Meldet Windows „Der Computer wurde durch Windows geschützt", auf
+  „Weitere Informationen" → „Trotzdem ausführen" klicken (die .exe ist nicht signiert).
+- **Linux:** entpacken und `./kicker-speed video.mp4` starten (braucht einen Desktop
+  oder ein virtuelles Display, siehe [Fehlerbehebung](#fehlerbehebung)).
+
+Neben dem Videofenster öffnet sich ein Konsolenfenster mit Hinweisen; dort steht
+am Ende auch das Ergebnis. Welche Version du hast, zeigt `kicker-speed --version`.
+
 ## Schnellstart mit dem Beispielvideo
 
 Im Ordner `examples/` liegt ein echter Schuss, mit Samsung-Zeitlupe (240 fps)
@@ -19,7 +41,8 @@ Damit kannst du das Programm sofort ausprobieren (Installation siehe unten):
 python app.py examples/test.mp4 --fps 240
 ```
 
-Windows (fertige .exe, im entpackten Ordner per PowerShell):
+Windows (fertige .exe, im entpackten Ordner per PowerShell). Das Beispielvideo ist
+nicht in der ZIP-Datei – [hier herunterladen](https://github.com/paintner-tech/kicker-speed/raw/main/examples/test.mp4):
 
 ```powershell
 .\kicker-speed.exe "C:\Pfad\zu\kicker-speed\examples\test.mp4" --fps 240
@@ -35,19 +58,6 @@ Dann: zum Schuss spulen (Regler unten ziehen, Pfeiltasten), `3` drücken und
 linken/rechten Ballrand anklicken – oder bei der schrägen Kamera besser `4` und
 ein Rechteck auf dem Spielfeld – und anschließend die Ballmitte in mehreren
 Frames anklicken. Details unter [Bedienung](#bedienung).
-
-## Download (ohne Python)
-
-Unter [Releases](https://github.com/paintner-tech/kicker-speed/releases) gibt es fertige Programme:
-
-- **Windows:** `kicker-speed-windows.zip` entpacken, dann das Video einfach auf
-  `kicker-speed.exe` ziehen (oder die .exe starten und das Video auswählen).
-- **Linux:** `kicker-speed-linux.tar.gz` entpacken und `./kicker-speed video.mp4`
-  starten.
-
-Neben dem Videofenster öffnet sich ein Konsolenfenster mit Hinweisen; dort steht
-am Ende auch das Ergebnis. Am bequemsten startest du das Programm über PowerShell –
-siehe [Starten unter Windows](#starten-unter-windows-mit-powershell-empfohlen).
 
 ## Voraussetzungen
 
@@ -269,6 +279,17 @@ der Aufnahme-fps (240) verwendet – siehe [fps richtig wählen](#fps-richtig-w�
 
 Die Rechenlogik hängt nicht von der Oberfläche ab und soll später auch im
 Browser (PyScript/Pyodide) laufen.
+
+## Versionen
+
+| Version | Neu |
+|---|---|
+| [1.0.0](https://github.com/paintner-tech/kicker-speed/releases/tag/v1.0.0) | Fixes aus dem Test im echten Fenster: Mausrad funktioniert, keine störende Werkzeugleiste mehr, `Bild↑`/`Bild↓` springen 10 Frames. Beispielvideo, Screenshot und Schnellstart im README. |
+| [0.2.0](https://github.com/paintner-tech/kicker-speed/releases/tag/v0.2.0) | Neue Bedienung: Zahlen direkt im Fenster eintippen, Frame-Regler, Pfeiltasten, Abspielen mit Leertaste, Lupe, Rückgängig (`z`), gelbe Zeile mit dem nächsten Schritt. Dateiauswahl erscheint im Vordergrund. Klare Meldung ohne Bildschirm statt Absturz, Testvideo-Generator, README mit Testen und Fehlerbehebung. |
+| [0.1.0](https://github.com/paintner-tech/kicker-speed/releases/tag/v0.1.0) | Erste Version: Maßstab (2 Punkte, Ball, Rechteck), Ball anklicken, Geschwindigkeit per Ausgleichsgerade und Maximum. |
+
+Hinweis: Die Programme aus den Releases 0.2.0 und 1.0.0 zeigen bei `--version` noch
+`0.1.0` an; ab dem nächsten Release stimmt die Nummer automatisch mit dem Tag überein.
 
 ## Neue Version veröffentlichen
 
