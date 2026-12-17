@@ -5,4 +5,4 @@ Oberfläche und von OpenCV gehalten, damit sie später auch im Browser
 (PyScript/Pyodide) laufen kann. Nur ``video.py`` und ``app.py`` brauchen OpenCV.
 """
 
-__version__ = "0.1.0"
+__version__ = "1.0.0"  # Release-Builds setzen hier die Tag-Version ein

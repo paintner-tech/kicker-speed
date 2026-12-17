@@ -273,9 +273,12 @@ Browser (PyScript/Pyodide) laufen.
 ## Neue Version veröffentlichen
 
 ```bash
-git tag v0.1.0
-git push origin v0.1.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
+
+Die Versionsnummer, die das Programm mit `--version` anzeigt, übernimmt der
+Build automatisch aus dem Tag (`v1.0.1` → `1.0.1`).
 
 GitHub Actions baut dann die Programme für Windows und Linux und legt sie im
 Release ab.

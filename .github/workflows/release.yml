@@ -1,6 +1,7 @@
 name: Release
 
-# Ein Tag wie v0.1.0 pushen:  git tag v0.1.0 && git push origin v0.1.0
+# Ein Tag wie v1.0.1 pushen:  git tag v1.0.1 && git push origin v1.0.1
+# Die Versionsnummer im Programm (--version) wird dabei aus dem Tag übernommen.
 on:
   push:
     tags: ["v*"]
@@ -27,6 +28,13 @@ jobs:
         if: runner.os == 'Linux'
         run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
       - run: pip install -r requirements.txt pyinstaller
+      - name: Version aus dem Tag übernehmen (v1.2.3 -> 1.2.3)
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          sed -i.bak -E "s/^__version__ = \"[^\"]*\"/__version__ = \"$VERSION\"/" kickerspeed/__init__.py
+          rm kickerspeed/__init__.py.bak
+          grep __version__ kickerspeed/__init__.py
       - run: pytest
       - run: pyinstaller --onefile --name kicker-speed app.py
 
