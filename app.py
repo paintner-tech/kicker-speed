@@ -58,8 +58,8 @@ MODE_STEPS = {
 
 HELP = [
     "Pfeil links/rechts, Mausrad, a/d   Frame -1 / +1",
-    "Pfeil runter/hoch, A/D             Frame -10 / +10",
-    "Regler oben                        schnell spulen",
+    "Pfeil runter/hoch, Bild auf/ab     Frame -10 / +10",
+    "Regler (Frame)                     schnell spulen",
     "Leertaste                          Abspielen / Pause",
     "Linksklick       Punkt setzen (Ball: danach 1 Frame weiter)",
     "Rechtsklick / x  Ballpunkt in diesem Frame loeschen",
@@ -74,6 +74,8 @@ KEYS_LEFT = {2424832, 65361}
 KEYS_RIGHT = {2555904, 65363}
 KEYS_UP = {2490368, 65362}
 KEYS_DOWN = {2621440, 65364}
+KEYS_PAGE_UP = {2162688, 65365}
+KEYS_PAGE_DOWN = {2228224, 65366}
 KEYS_ENTER = {13, 10, 65293, 65421}
 KEYS_BACKSPACE = {8, 127, 65288}
 KEY_ESC = 27
@@ -186,6 +188,7 @@ class App:
         self.tracker = ManualTracker()
         self.history: list[int] = []  # Frames der Ballklicks, für Rückgängig
         self.prompt: NumberPrompt | None = None
+        self.prompt_pts: list[tuple[float, float]] = []  # Klicks, zu denen gerade eine Zahl fehlt
         self.message = ""  # kurze Rückmeldung, z. B. "Massstab gesetzt"
         self.show_help = True
         self.playing = False
@@ -282,7 +285,7 @@ class App:
         for i, pt in zip(idx, xy):
             here = i == self.index
             cv2.circle(img, p(pt), int(r * 1.6) if here else r, RED if here else ORANGE, thick + 1, cv2.LINE_AA)
-        for pt in self.pending:
+        for pt in self.pending + (self.prompt_pts if self.prompt else []):
             cv2.drawMarker(img, p(pt), MAGENTA, cv2.MARKER_CROSS, 4 * r, thick + 1)
         if self.pending and self.mouse and self.mode in (MODE_TWO_POINTS, MODE_BALL_DIAMETER):
             cv2.line(img, p(self.pending[-1]), p(self.mouse), MAGENTA, thick, cv2.LINE_AA)
@@ -385,7 +388,8 @@ class App:
         if event == cv2.EVENT_MOUSEMOVE:
             self.mouse = pt
         elif event == cv2.EVENT_MOUSEWHEEL:
-            self.goto(self.index + (1 if cv2.getMouseWheelDelta(flags) < 0 else -1))
+            # Richtung steht in den oberen 16 Bit von flags (getMouseWheelDelta fehlt in Python)
+            self.goto(self.index + (1 if (flags >> 16) < 0 else -1))
         elif self.prompt:
             return  # erst Zahl eingeben
         elif event == cv2.EVENT_RBUTTONDOWN and self.mode == MODE_BALL:
@@ -420,6 +424,7 @@ class App:
     def finish_calibration(self) -> None:
         pts, mode = list(self.pending), self.mode
         self.pending = []
+        self.prompt_pts = pts
         self.mode = MODE_BALL
         if mode == MODE_TWO_POINTS:
             self._ask("Abstand der beiden Punkte in cm", lambda d: self._set_calibration(
@@ -463,10 +468,10 @@ class App:
         if key in KEYS_RIGHT:
             self.goto(self.index + 1)
             return True
-        if key in KEYS_UP:
+        if key in KEYS_UP | KEYS_PAGE_DOWN:
             self.goto(self.index + 10)
             return True
-        if key in KEYS_DOWN:
+        if key in KEYS_DOWN | KEYS_PAGE_UP:
             self.goto(self.index - 10)
             return True
         if key == KEY_ESC:
@@ -516,7 +521,7 @@ class App:
 
     def run(self) -> None:
         try:
-            cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+            cv2.namedWindow(WINDOW, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO | cv2.WINDOW_GUI_NORMAL)
         except cv2.error as e:
             sys.exit(
                 f"Fenster konnte nicht geöffnet werden ({e}).\n"

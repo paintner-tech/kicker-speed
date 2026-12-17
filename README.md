@@ -116,7 +116,7 @@ Nächstes zu tun ist. Das Fenster lässt sich größer ziehen oder maximieren.
 
 0. **fps prüfen** – oben im Fenster steht die verwendete Aufnahme-fps (Standard 240,
    siehe [fps richtig wählen](#fps-richtig-wählen--das-wichtigste)); ändern mit `f`.
-1. **Zum Schuss spulen** – mit dem Regler oben, den Pfeiltasten, dem Mausrad oder
+1. **Zum Schuss spulen** – mit dem Regler „Frame" (Knopf ziehen), den Pfeiltasten, dem Mausrad oder
    `Leertaste` (abspielen/anhalten).
 2. **Maßstab festlegen** (einmal pro Video) – eine der drei Möglichkeiten:
    - `3`: linken und rechten Rand des Balls anklicken (Ball = 35 mm, änderbar mit `--ball-mm`).
@@ -142,8 +142,8 @@ Nächstes zu tun ist. Das Fenster lässt sich größer ziehen oder maximieren.
 | Taste / Maus | Funktion |
 |---|---|
 | `←` / `→`, Mausrad, `a` / `d` | 1 Frame zurück / vor |
-| `↓` / `↑`, `A` / `D` | 10 Frames zurück / vor |
-| Regler oben | schnell spulen |
+| `↓` / `↑`, `Bild↑` / `Bild↓` | 10 Frames zurück / vor |
+| Regler „Frame" (Knopf ziehen) | schnell spulen |
 | `Leertaste` | abspielen / anhalten |
 | Linksklick | Punkt setzen (Ball: danach 1 Frame weiter) |
 | Rechtsklick / `x` | Ballpunkt im aktuellen Frame löschen |

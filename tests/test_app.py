@@ -143,3 +143,16 @@ def test_render_sizes(w, h, tmp_path):
     click(a, 200, 10)
     img = a.render()  # mit Eingabezeile
     assert img.ndim == 3
+
+
+def test_mouse_wheel_and_page_keys():
+    a = App(FakeVideo(), 240, 0.035)
+    a.goto(5)
+    a.on_mouse(cv2.EVENT_MOUSEWHEEL, 10, 10, -7864318, None)  # runter (Linux/Qt gemessen)
+    assert a.index == 6
+    a.on_mouse(cv2.EVENT_MOUSEWHEEL, 10, 10, 7864322, None)  # hoch
+    assert a.index == 5
+    a.on_key(65366)  # Bild ab (Linux)
+    assert a.index == 15
+    a.on_key(2162688)  # Bild auf (Windows)
+    assert a.index == 5
